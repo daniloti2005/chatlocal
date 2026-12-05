@@ -28,7 +28,7 @@ function peerName(id) {
 function matches(r) {
   if (r.kind === 'system') return state.channel === 'broadcast';
   if (state.channel === 'broadcast') return !r.to;
-  return r.from === state.channel || r.to === state.channel;
+  return !!r.to && (r.dir === 'out' ? r.to === state.channel : state.me && r.to === state.me.id && r.from === state.channel);
 }
 
 function appendOne(r) {
@@ -63,7 +63,13 @@ function appendOne(r) {
     const p = document.createElement('button');
     p.textContent = 'pasta';
     p.onclick = () => window.api.revealFile(r.file.path);
-    row.append(info, o, p);
+    const download = document.createElement('button');
+    download.textContent = 'baixar';
+    download.onclick = async () => {
+      try { await window.api.downloadFile(r.id); }
+      catch { alert('Nao foi possivel salvar o arquivo.'); }
+    };
+    row.append(info, o, p, download);
     el.appendChild(row);
   } else {
     const t = document.createElement('div');
@@ -190,6 +196,11 @@ async function sendText() {
   await window.api.sendText(t, currentTarget());
 }
 
+async function sendFiles(paths) {
+  try { await window.api.sendFiles(paths, currentTarget()); }
+  catch { alert('Nao foi possivel enviar o arquivo. Verifique a conexao e se o arquivo esta disponivel.'); }
+}
+
 function onEvent(r) {
   state.history.push(r);
   if (matches(r)) {
@@ -219,7 +230,7 @@ function wire() {
   });
   document.getElementById('attach').onclick = async () => {
     const ps = await window.api.pickFiles();
-    if (ps.length) await window.api.sendFiles(ps, currentTarget());
+    if (ps.length) await sendFiles(ps);
   };
   document.getElementById('clear').onclick = async () => {
     await window.api.clear();
@@ -232,19 +243,25 @@ function wire() {
     nameInput.value = await window.api.setName(nameInput.value);
   });
   const f = document.getElementById('drop');
-  f.addEventListener('dragover', e => { e.preventDefault(); f.classList.add('drag'); });
-  f.addEventListener('dragleave', () => f.classList.remove('drag'));
-  f.addEventListener('drop', async e => {
+  window.addEventListener('dragover', e => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    f.classList.add('drag');
+  });
+  window.addEventListener('dragleave', e => { if (!e.relatedTarget) f.classList.remove('drag'); });
+  window.addEventListener('drop', async e => {
+    if (!e.dataTransfer.files.length) return;
     e.preventDefault();
     f.classList.remove('drag');
     const ps = [...e.dataTransfer.files].map(x => window.api.pathForFile(x)).filter(Boolean);
-    if (ps.length) await window.api.sendFiles(ps, currentTarget());
+    if (ps.length) await sendFiles(ps);
   });
 }
 
 async function boot() {
   wire();
   window.api.onEvent(onEvent);
+  window.api.onNotice(message => alert(message));
   window.api.onPeers(onPeers);
   const r = await window.api.init();
   state.me = r.me;

@@ -10,8 +10,10 @@ contextBridge.exposeInMainWorld('api', {
   sendFiles: (p, to) => ipcRenderer.invoke('chat:sendFiles', p, to),
   openFile: p => ipcRenderer.invoke('chat:openFile', p),
   revealFile: p => ipcRenderer.invoke('chat:revealFile', p),
+  downloadFile: id => ipcRenderer.invoke('chat:downloadFile', id),
   clear: () => ipcRenderer.invoke('chat:clear'),
   pathForFile: f => webUtils.getPathForFile(f),
   onEvent: cb => ipcRenderer.on('chat:event', (_e, d) => cb(d)),
+  onNotice: cb => ipcRenderer.on('chat:notice', (_e, d) => cb(d)),
   onPeers: cb => ipcRenderer.on('chat:peers', (_e, d) => cb(d))
 });

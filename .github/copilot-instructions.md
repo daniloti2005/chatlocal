@@ -59,7 +59,7 @@ Keep these three boundaries aligned when changing a chat/file feature:
 - Peer discovery state expires after `TTL` (9 seconds) and is refreshed by UDP beacons every 2 seconds.
 - Broadcast discovery uses the subnet broadcast address of each non-internal IPv4 interface, so virtual adapters do not prevent announcements on the LAN.
 - File names and paths displayed by the renderer refer to copies/received files managed by the main process. Main-process IPC handlers own file dialogs, copying, renaming, opening, and revealing files.
-- Incoming text is capped at 100,000 characters; HTTP JSON has a 2 MB request limit and uploaded files have a 2 GB limit in `main.js`.
+- File transfers stream to disk and have no configured size or type limit. Text and file sizes remain subject to available system resources.
 
 ## Renderer conventions
 

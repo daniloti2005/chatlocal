@@ -335,7 +335,7 @@ button {
 
 .chat {
   display: grid;
-  grid-template-rows: 62px minmax(0, 1fr) 82px;
+  grid-template-rows: 62px minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 0;
   background: rgba(11, 13, 16, 0.52);
@@ -438,7 +438,7 @@ button {
 
 .file {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 7px;
   min-width: 260px;
@@ -472,6 +472,7 @@ button {
 
 .composer {
   display: grid;
+  min-height: 82px;
   grid-template-columns: 42px minmax(0, 1fr) auto;
   align-items: end;
   gap: 9px;
@@ -637,7 +638,7 @@ button {
   }
 
   .chat {
-    grid-template-rows: 58px minmax(0, 1fr) 76px;
+    grid-template-rows: 58px minmax(0, 1fr) auto;
   }
 
   .chat-header {
@@ -653,6 +654,7 @@ button {
   }
 
   .composer {
+    min-height: 76px;
     grid-template-columns: 40px minmax(0, 1fr) 42px;
     gap: 7px;
     padding: 12px 8px;
@@ -674,5 +676,10 @@ button {
 
   .file {
     min-width: 0;
+    grid-template-columns: repeat(3, auto);
+  }
+
+  .file > div {
+    grid-column: 1 / -1;
   }
 }
