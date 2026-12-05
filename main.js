@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, clipboard } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
@@ -359,6 +359,7 @@ ipcMain.handle('chat:sendFiles', async (e, ps, to) => {
 
 ipcMain.handle('chat:openFile', (e, p) => shell.openPath(p));
 ipcMain.handle('chat:revealFile', (e, p) => shell.showItemInFolder(p));
+ipcMain.handle('chat:copyText', (e, text) => { clipboard.writeText(String(text)); });
 ipcMain.handle('chat:downloadFile', async (e, id) => {
   const r = (await readHist()).find(item => item.id === id && item.kind === 'file' && item.file);
   if (!r) throw new Error('Arquivo nao encontrado no historico.');

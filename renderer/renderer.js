@@ -76,6 +76,23 @@ function appendOne(r) {
     t.className = 'text';
     t.textContent = r.text || '';
     el.appendChild(t);
+    const copy = document.createElement('button');
+    copy.className = 'copy-message';
+    copy.type = 'button';
+    copy.textContent = 'copiar';
+    copy.title = 'Copiar mensagem inteira';
+    copy.setAttribute('aria-label', 'Copiar mensagem inteira');
+    copy.onclick = async () => {
+      try {
+        await window.api.copyText(r.text || '');
+        copy.textContent = 'copiado';
+        clearTimeout(copy.resetTimer);
+        copy.resetTimer = setTimeout(() => { copy.textContent = 'copiar'; }, 2000);
+      } catch {
+        alert('Nao foi possivel copiar a mensagem.');
+      }
+    };
+    el.appendChild(copy);
   }
   log.appendChild(el);
 }

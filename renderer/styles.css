@@ -419,6 +419,23 @@ button {
   word-break: break-word;
 }
 
+.copy-message {
+  display: block;
+  margin: 8px 0 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-3);
+  color: var(--muted);
+  padding: 5px 9px;
+  font-size: 11px;
+}
+
+.copy-message:hover,
+.copy-message:focus-visible {
+  color: var(--text);
+  border-color: rgba(110, 231, 168, 0.35);
+}
+
 .sys {
   margin: 10px auto;
   color: var(--muted);
