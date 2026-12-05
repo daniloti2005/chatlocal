@@ -11,6 +11,7 @@ const multer = require('multer');
 const FormData = require('form-data');
 const { WebSocketServer, WebSocket } = require('ws');
 const dgram = require('node:dgram');
+const { broadcastAddresses } = require('./broadcast');
 
 const PORT = Number(process.env.LANCHAT_PORT || 41234);
 const UPORT = Number(process.env.LANCHAT_UDP || 41235);
@@ -165,7 +166,11 @@ function server() {
 function beacon(host) {
   if (!udp) return;
   const b = Buffer.from(JSON.stringify({ tag: TAG, id: myId, name: myName, port: PORT }));
-  try { udp.send(b, 0, b.length, UPORT, host || '255.255.255.255'); } catch {}
+  const destinations = host ? [host] : broadcastAddresses(os.networkInterfaces());
+  if (!destinations.length) destinations.push('255.255.255.255');
+  for (const destination of destinations) {
+    try { udp.send(b, 0, b.length, UPORT, destination, () => {}); } catch {}
+  }
 }
 
 async function identify(p) {

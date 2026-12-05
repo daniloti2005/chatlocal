@@ -57,6 +57,7 @@ Keep these three boundaries aligned when changing a chat/file feature:
 - `seen` de-duplicates repeated delivery by message ID. If adding a new delivery path, route it through `incoming()` rather than writing history and emitting separately.
 - Broadcast messages have `to === null`; direct messages use a peer UUID in `to`.
 - Peer discovery state expires after `TTL` (9 seconds) and is refreshed by UDP beacons every 2 seconds.
+- Broadcast discovery uses the subnet broadcast address of each non-internal IPv4 interface, so virtual adapters do not prevent announcements on the LAN.
 - File names and paths displayed by the renderer refer to copies/received files managed by the main process. Main-process IPC handlers own file dialogs, copying, renaming, opening, and revealing files.
 - Incoming text is capped at 100,000 characters; HTTP JSON has a 2 MB request limit and uploaded files have a 2 GB limit in `main.js`.
 
