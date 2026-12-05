@@ -2,3 +2,4 @@ node_modules/
 *.log
 lanchat-before.png
 lanchat-after.png
+.playwright-mcp/
