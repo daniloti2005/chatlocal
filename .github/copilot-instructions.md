@@ -41,7 +41,7 @@ The main process owns both desktop UI coordination and LAN networking:
    - `files/` stores copied/received files.
    - `tmp/` is Multer's temporary upload directory.
 3. Peer discovery uses UDP datagrams on port `41235` with tag `lanchat-1` and an HTTP TCP port of `41234` by default. Both ports can be overridden with `LANCHAT_PORT` and `LANCHAT_UDP`.
-4. Text and file delivery is implemented in parallel through HTTP (`/api/message`, `/api/file`) and WebSockets (`/ws`); HTTP is the direct delivery path and WebSocket connections provide live fanout.
+4. Text uses HTTP (`/api/message`) and targeted WebSocket fanout (`/ws`). Files stream through HTTP upload (`/api/file`) or a WebSocket offer followed by an HTTP download (`/api/files/:id`); never send local file paths to peers.
 5. Every incoming or outgoing message is normalized and append-only-persisted through `incoming()`/`sendText()`/`sendFile()` and then sent to the renderer via `chat:event` IPC.
 
 Keep these three boundaries aligned when changing a chat/file feature:
